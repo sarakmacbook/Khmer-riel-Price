@@ -16,6 +16,11 @@ const CDN_CACHE = {
   'Cache-Control': 'public, s-maxage=2, max-age=0',
 };
 const NO_STORE = { 'Cache-Control': 'no-store' };
+const CORS_HEADERS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
+};
 
 /**
  * Live rate endpoint — works with ANY free-tier store (or none at all):
@@ -23,6 +28,10 @@ const NO_STORE = { 'Cache-Control': 'no-store' };
  *   2. fall back to the latest stored tick (Postgres / Turso / Upstash / memory)
  *   3. 503 only if BOTH are unavailable
  */
+export async function OPTIONS() {
+  return new NextResponse(null, { status: 204, headers: CORS_HEADERS });
+}
+
 export async function GET(req: NextRequest) {
   const forceRefresh = req.nextUrl.searchParams.get('refresh') === '1';
   let quote = null;
@@ -46,7 +55,7 @@ export async function GET(req: NextRequest) {
   if (rate === null) {
     return NextResponse.json(
       { error: 'Rate source unreachable and no stored tick available' },
-      { status: 503, headers: NO_STORE },
+      { status: 503, headers: { ...NO_STORE, ...CORS_HEADERS } },
     );
   }
 
@@ -92,6 +101,6 @@ export async function GET(req: NextRequest) {
       store, // postgres | turso | upstash | memory
       database: store !== 'memory',
     },
-    { headers: !forceRefresh && quote ? CDN_CACHE : NO_STORE },
+    { headers: { ...(!forceRefresh && quote ? CDN_CACHE : NO_STORE), ...CORS_HEADERS } },
   );
 }

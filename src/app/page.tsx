@@ -2,9 +2,10 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import dynamic from 'next/dynamic';
-import { TrendingUp, TrendingDown, RefreshCw, Bell, Calculator, Sparkles, Send } from 'lucide-react';
+import { TrendingUp, TrendingDown, RefreshCw, Bell, Calculator, Sparkles, Send, Settings2 } from 'lucide-react';
 import BrandMark from '@/components/BrandMark';
 import InstallToHomescreen from '@/components/InstallToHomescreen';
+import RateApiModal from '@/components/RateApiModal';
 
 // Lazy-loaded so the heavy Recharts bundle (and the modal) are split into
 // their own chunk and never block first paint — keeps the page lightweight
@@ -35,6 +36,7 @@ export default function RateTracker() {
   const latestRateRef = useRef<number | null>(null);
   const [isNotifying, setIsNotifying] = useState(false);
   const [showTelegramModal, setShowTelegramModal] = useState(false);
+  const [showRateApiModal, setShowRateApiModal] = useState(false);
   const [telegramAlertActive, setTelegramAlertActive] = useState(false);
 
   // Check if Telegram alerts are active
@@ -197,6 +199,14 @@ export default function RateTracker() {
             </h1>
           </div>
           <div className="flex items-center gap-1.5">
+            <button
+              onClick={() => setShowRateApiModal(true)}
+              className="p-2 rounded-full transition-colors text-slate-400 hover:text-indigo-400 hover:bg-white/10"
+              title="Rate API settings and sharing"
+              aria-label="Open rate API settings and sharing"
+            >
+              <Settings2 className="h-5 w-5" />
+            </button>
             <button
               onClick={() => setShowTelegramModal(true)}
               className="relative p-2 rounded-full transition-colors text-slate-400 hover:text-indigo-400 hover:bg-white/10"
@@ -379,6 +389,15 @@ export default function RateTracker() {
           </p>
         </footer>
       </main>
+
+      {/* Public live-rate API sharing and settings */}
+      <RateApiModal
+        isOpen={showRateApiModal}
+        onClose={() => setShowRateApiModal(false)}
+        rate={rate}
+        bid={bid}
+        ask={ask}
+      />
 
       {/* Telegram Alert Webhook Modal */}
       <TelegramAlertModal
